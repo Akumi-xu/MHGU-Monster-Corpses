@@ -12,7 +12,6 @@ const CORPSE_TIMER: u32 = 23748;
 const CORPSE_PHASE: u32 = 1360;
 const REJECT_HITS: u32 = 1452;
 const ENEMY_MANAGER: u32 = 0x1851fe0;
-const STAGE_MANAGER: u32 = 0x18977a0;
 const ENEMY_SLOTS: usize = 10;
 static BASE: AtomicU32 = AtomicU32::new(0);
 static WAVE_LOOKUPS: AtomicU32 = AtomicU32::new(0);
@@ -41,22 +40,9 @@ fn retiring(enemy: u32) -> bool {
     RETIRING.iter().any(|slot| slot.load(Relaxed) == enemy)
 }
 
-unsafe fn hunt_sections(base: u32) -> usize {
-    let stage = unsafe { read::<u32>(base + STAGE_MANAGER) };
-    if stage == 0 {
-        return 0;
-    }
-    // The stage table includes area 0 (base camp) and hunt areas 1–12.
-    (1..=12)
-        .filter(|area| unsafe { read::<u32>(stage + 904 + area * 4) } != 0)
-        .count()
-}
-
 #[forge::hook(offset = 0x3a08e8)]
 fn update_quest_wave(quest: u32) {
-    let base = BASE.load(Relaxed);
-    if base != 0 && (1..=3).contains(&unsafe { hunt_sections(base) })
-        && unsafe { read::<u32>(quest + 164) != 0 && read::<u32>(quest + 172) != 0 }
+    if unsafe { read::<u32>(quest + 164) != 0 && read::<u32>(quest + 172) != 0 }
     {
         // The scheduler first counts its five assigned boss IDs. Later
         // lookups manage resource ownership and must still find corpses.
@@ -92,11 +78,10 @@ pub extern "C" fn forge_onUpdate(_dt: f32) {
     }
     unsafe {
         let manager = read::<u32>(base + ENEMY_MANAGER);
-        let sections = hunt_sections(base);
         let mut enemies = [0; ENEMY_SLOTS];
         let mut spawned = false;
         for (index, enemy) in enemies.iter_mut().enumerate() {
-            if manager != 0 && (1..=3).contains(&sections) {
+            if manager != 0 {
                 *enemy = read::<u32>(manager + 28 + index as u32 * 4);
             }
             let previous = LIVE[index].load(Relaxed);
@@ -119,7 +104,7 @@ pub extern "C" fn forge_onUpdate(_dt: f32) {
             for (index, enemy) in enemies.into_iter().enumerate() {
                 if enemy != 0 && slain_status(enemy).is_some() && RETIRING[index].load(Relaxed) == 0 {
                     RETIRING[index].store(enemy, Relaxed);
-                    info!("[monster-corpses] new monster in {}-area map; clear corpse slot {}", sections, index);
+                    info!("[monster-corpses] new monster; clear corpse slot {}", index);
                 }
             }
         }
@@ -199,5 +184,5 @@ fn main() {
     forge::install_hook!(base, update_quest_wave);
     forge::install_hook!(base, lookup_enemy);
     BASE.store(base, Relaxed);
-    info!("[monster-corpses] v0.2.0 loaded");
+    info!("[monster-corpses] v0.3.0 loaded");
 }
