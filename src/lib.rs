@@ -40,6 +40,11 @@ fn retiring(enemy: u32) -> bool {
     RETIRING.iter().any(|slot| slot.load(Relaxed) == enemy)
 }
 
+fn monster_class(enemy: u32) -> u8 {
+    // The packed species ID marks small monster species with bit 0x1000.
+    if unsafe { read::<u16>(enemy + 46576) } & 0x1000 != 0 { 2 } else { 1 }
+}
+
 #[forge::hook(offset = 0x3a08e8)]
 fn update_quest_wave(quest: u32) {
     if unsafe { read::<u32>(quest + 164) != 0 && read::<u32>(quest + 172) != 0 }
@@ -79,7 +84,7 @@ pub extern "C" fn forge_onUpdate(_dt: f32) {
     unsafe {
         let manager = read::<u32>(base + ENEMY_MANAGER);
         let mut enemies = [0; ENEMY_SLOTS];
-        let mut spawned = false;
+        let mut spawned_classes = 0;
         for (index, enemy) in enemies.iter_mut().enumerate() {
             if manager != 0 {
                 *enemy = read::<u32>(manager + 28 + index as u32 * 4);
@@ -95,16 +100,21 @@ pub extern "C" fn forge_onUpdate(_dt: f32) {
                 0
             };
             LIVE[index].store(live, Relaxed);
-            spawned |= live != 0 && live != previous;
+            if live != 0 && live != previous {
+                spawned_classes |= monster_class(live);
+            }
             if RETIRING[index].load(Relaxed) != *enemy || live != 0 {
                 RETIRING[index].store(0, Relaxed);
             }
         }
-        if spawned {
+        if spawned_classes != 0 {
             for (index, enemy) in enemies.into_iter().enumerate() {
-                if enemy != 0 && slain_status(enemy).is_some() && RETIRING[index].load(Relaxed) == 0 {
+                if enemy != 0 && slain_status(enemy).is_some()
+                    && spawned_classes & monster_class(enemy) != 0
+                    && RETIRING[index].load(Relaxed) == 0
+                {
                     RETIRING[index].store(enemy, Relaxed);
-                    info!("[monster-corpses] new monster; clear corpse slot {}", index);
+                    info!("[monster-corpses] same-class spawn; clear corpse slot {}", index);
                 }
             }
         }
