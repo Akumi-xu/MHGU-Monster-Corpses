@@ -1,27 +1,19 @@
-# MHGU 怪物尸体保留
+# MHGU 怪物尸体受击
 
-适用于 MHGU 1.4.0。已在 Windows Recomp 0.17.5（内置 Forge 1.5.1）的单人任务中实测。
+v0.4.0-Recomp 支持 MHGU 1.4.0，已在 Windows Recomp 0.18.1（Forge 2.0.0）单人模式实测。
 
-- 怪物倒地后，尸体保留原生武器命中、打击特效、卡肉和剥取。
-- 所有地图均按体型清理尸体。下一只大型怪物出场时只清理大型怪物尸体，小怪刷新只清理小怪尸体。
-- 小怪尸体也会随区域卸载回收。
+武器可以继续命中场上的怪物尸体，触发原生打击反馈和卡肉。尸体消失、剥取和后续怪物刷新按原版规则执行。
 
-## 下载与安装
+[下载安装包](https://github.com/Akumi-xu/MHGU-Monster-Corpses/releases/download/v0.4.0-Recomp/MHGU_Monster_Corpses_v0.4.0-Recomp.zip) · [版本发布页](https://github.com/Akumi-xu/MHGU-Monster-Corpses/releases/tag/v0.4.0-Recomp)
 
-[下载 v0.3.0-Recomp 安装包](https://github.com/Akumi-xu/MHGU-Monster-Corpses/releases/download/v0.3.0-Recomp/MHGU_Monster_Corpses_v0.3.0-Recomp.zip) · [版本发布页](https://github.com/Akumi-xu/MHGU-Monster-Corpses/releases/tag/v0.3.0-Recomp)
+## 安装与卸载
 
-退出游戏，将压缩包内的 `romfs` 解压到 `mods/MHGU_MONSTER_CORPSES/`，启用 MOD 后重启。旧版直接覆盖对应 NRO。卸载时停用或移走该 MOD 文件夹。加载情况可在 Recomp 的 `log.txt` 中搜索 `[monster-corpses]`。本版无需配置。安卓、Switch、模拟器及联机尚未验证。
+退出游戏，将包内的 `romfs` 解压到 `mods/MHGU_MONSTER_CORPSES/`，用同名 NRO 覆盖旧版。启用后重启游戏。无需配置，加载日志可搜索 `[monster-corpses]`。卸载时停用或移走 MOD 文件夹。其他平台与联机尚未验证。
 
 ## 构建
 
-安装 Rust nightly 与其 `rust-src` 组件、`cargo-forge` 和 ARM GNU Toolchain。确保 `arm-none-eabi-gcc` 在 PATH 中，在仓库根目录运行：
-
-```powershell
-cargo forge build --release
-```
-
-构建产物为 `monster_corpses.nro`。将它放入 MOD 的 `romfs/nativeNX/plugins/`。
+准备 Rust nightly、rust-src、cargo-forge 和 ARM GNU Toolchain，将 arm-none-eabi-gcc 加入 PATH。在仓库根目录运行 `cargo forge build --release`，输出 `monster_corpses.nro`。依赖版本由 Cargo.lock 锁定。
 
 ## 致谢
 
-MOD 作者 Akumi-xu。使用 Fexty12573 的 MHGU Forge，由 OpenAI Codex 协助开发和测试。
+MOD 作者 Akumi-xu，使用 Fexty12573 的 MHGU Forge，由 OpenAI Codex 协助开发和测试。

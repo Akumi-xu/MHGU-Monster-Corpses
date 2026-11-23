@@ -77,7 +77,7 @@ checksum = "af188c6b769c886adf66c9182d3d644e0351c065f5af9824c5ffef58cf763038"
 
 [[package]]
 name = "monster_corpses"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "mhgu-forge",
 ]
